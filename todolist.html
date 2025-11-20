@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>TODO List</title>
+
+    <!-- ===== CSS ===== -->
+    <style>
+      @import url("https://fonts.cdnfonts.com/css/samsung-sharp-sans-regular");
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Samsung Sharp Sans Regular", sans-serif;
+        font-weight: 900;
+        background: url("https://img.freepik.com/free-vector/blue-velvety-abstract-wavy-background-dark-background_134830-2226.jpg?semt=ais_hybrid&w=740&q=80")
+          no-repeat center;
+        background-size: cover;
+        height: 100vh;
+        margin-top: 30px;
+      }
+
+      .container {
+        max-width: 500px;
+        margin: auto;
+        padding: 30px;
+        border-radius: 25px;
+
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(30px) saturate(180%);
+        -webkit-backdrop-filter: blur(30px) saturate(180%);
+
+        border: 1px solid rgba(255, 255, 255, 0.4);
+
+        background-image: linear-gradient(
+          rgba(255, 255, 255, 0.35),
+          rgba(255, 255, 255, 0.05)
+        );
+
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #ffffff;
+      }
+
+      .input-section {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      #item-input {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 16px;
+        font-family: "Samsung Sharp Sans Regular", sans-serif;
+      }
+
+      #add-btn {
+        padding: 12px 20px;
+        background: #060000;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        font-family: "Samsung Sharp Sans Regular", sans-serif;
+      }
+
+      #add-btn:hover {
+        background: #0819b0;
+      }
+
+      #shopping-list {
+        list-style: none;
+      }
+
+      .item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 5px;
+
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(30px) saturate(180%);
+        -webkit-backdrop-filter: blur(30px) saturate(180%);
+
+        border: 1px solid rgba(255, 255, 255, 0.4);
+
+        background-image: linear-gradient(
+          rgba(255, 255, 255, 0.35),
+          rgba(255, 255, 255, 0.05)
+        );
+
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .item:hover {
+        background: #efefef;
+      }
+
+      .item.completed {
+        text-decoration: line-through;
+        opacity: 0.5;
+      }
+
+      .item-text {
+        flex: 1;
+        cursor: pointer;
+      }
+
+      .delete-btn {
+        background: #d72828;
+        color: rgb(255, 255, 255);
+        border: none;
+        padding: 5px 10px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-family: "Samsung Sharp Sans Regular", sans-serif;
+      }
+
+      .delete-btn:hover {
+        background: #c53030;
+      }
+
+      .empty-message {
+        text-align: center;
+        color: #ebebeb;
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>TODO List</h1>
+
+      <div class="input-section">
+        <input id="item-input" type="text" placeholder="Enter item..." />
+        <button id="add-btn">Add</button>
+      </div>
+
+      <ul id="shopping-list">
+        <li class="empty-message">Your list is empty!</li>
+      </ul>
+    </div>
+
+    <script>
+      const itemInput = document.getElementById("item-input");
+      const addBtn = document.getElementById("add-btn");
+      const todoList = document.getElementById("shopping-list");
+
+      /* ----- Utility: Show or hide empty message ----- */
+      function updateEmptyMessage() {
+        const items = todoList.querySelectorAll(".item");
+        const emptyMsg = todoList.querySelector(".empty-message");
+
+        if (items.length === 0 && !emptyMsg) {
+          const msg = document.createElement("li");
+          msg.className = "empty-message";
+          msg.textContent = "Your list is empty!";
+          todoList.appendChild(msg);
+        } else if (items.length > 0 && emptyMsg) {
+          emptyMsg.remove();
+        }
+      }
+
+      /* ----- Create a single list item ----- */
+      function createItem(text) {
+        const li = document.createElement("li");
+        li.className = "item";
+
+        const span = document.createElement("span");
+        span.className = "item-text";
+        span.textContent = text;
+        span.onclick = () => li.classList.toggle("completed");
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => {
+          li.remove();
+          updateEmptyMessage();
+        };
+
+        li.append(span, delBtn);
+        return li;
+      }
+
+      /* ----- Add item handler ----- */
+      function addItem() {
+        const text = itemInput.value.trim();
+
+        if (!text) {
+          alert("Please enter an item!");
+          return;
+        }
+
+        const emptyMsg = todoList.querySelector(".empty-message");
+        if (emptyMsg) emptyMsg.remove();
+
+        todoList.appendChild(createItem(text));
+        itemInput.value = "";
+        itemInput.focus();
+
+        updateEmptyMessage();
+      }
+
+      /* ----- Event Listeners ----- */
+      addBtn.onclick = addItem;
+      itemInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") addItem();
+      });
+
+      itemInput.focus();
+    </script>
+  </body>
+</html>
